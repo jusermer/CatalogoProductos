@@ -24,7 +24,7 @@ API RESTful que permite realizar operaciones CRUD sobre un catálogo de producto
 
 ```
 CatalogoProductos/
-├── Api/                           # Capa de Presentación (UI Layer)
+├── Api/                           # Capa de Presentación
 │   ├── Controllers/
 │   │   ├── ProductsController.cs  # Endpoints de productos
 │   │   └── AuthController.cs      # Endpoints de autenticación
@@ -40,26 +40,40 @@ CatalogoProductos/
 │       └── AuthService.cs
 │
 ├── Domain/                        # Capa de Dominio (Core/Entities)
-│   ├── Entities/                  # Entidades del dominio
-│   │   ├── Product.cs            # ✅ Reglas de negocio
-│   │   └── User.cs               # ✅ Reglas de negocio
-│   ├── Interfaces/                # Contratos de repositorios
+│   ├── Entities/
+│   │   ├── Product.cs
+│   │   └── User.cs
+│   ├── Interfaces/
 │   │   ├── IProductRepository.cs
 │   │   └── IUserRepository.cs
-│   └── Exceptions/                # Excepciones personalizadas
-│       ├── DomainException.cs
+│   └── Exceptions/
 │       └── InvalidCredentialsException.cs
 │
-└── Infrastructure/                # Capa de Infraestructura (Data Access)
-    ├── Data/
-    │   ├── AppDbContext.cs        # Contexto de EF Core
-    │   └── Configurations/        # Configuraciones de entidades
-    ├── Repositories/              # Implementación de repositorios
-    │   ├── ProductRepository.cs
-    │   └── UserRepository.cs
-    ├── Migrations/                # Migraciones de BD
-    └── Extensions/
-        └── DatabaseSeeder.cs      # Datos de prueba
+├── Infrastructure/                # Capa de Infraestructura (Data Access)
+│   ├── Data/
+│   │   ├── AppDbContext.cs
+│   │   └── Configurations/
+│   ├── Repositories/
+│   │   ├── ProductRepository.cs
+│   │   └── UserRepository.cs
+│   ├── Migrations/
+│   └── Extensions/
+│       └── DatabaseSeeder.cs      # Datos de prueba (seed)
+│
+└── frontend/                      # Frontend React + Vite + TypeScript
+    └── src/
+        ├── context/
+        │   └── AuthContext.tsx     # Estado global de autenticación
+        ├── pages/
+        │   ├── LoginPage.tsx       # Pantalla de login
+        │   └── HomePage.tsx        # DataGrid + búsqueda + formulario
+        ├── services/
+        │   ├── api.ts              # Cliente HTTP con JWT
+        │   ├── auth.ts             # Servicio de autenticación
+        │   └── products.ts         # Servicio de productos
+        └── types/
+            ├── auth.ts
+            └── product.ts
 ```
 
 ### 🔄 Flujo de Dependencias
@@ -90,39 +104,39 @@ CatalogoProductos/
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 - [SQL Server LocalDB](https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/sql-server-express-localdb) (incluido con Visual Studio)
 - [Visual Studio 2026](https://visualstudio.microsoft.com/) o [Visual Studio Code](https://code.visualstudio.com/)
+- [Node.js LTS](https://nodejs.org/) (para el frontend React)
 
 ## ⚙️ Configuración e Instalación
 
-### 1. Clonar el repositorio
+### Backend (.NET)
+
+#### 1. Clonar el repositorio
 
 ```bash
 git clone https://github.com/jusermer/CatalogoProductos.git
 cd CatalogoProductos
 ```
 
-### 2. Restaurar dependencias
+#### 2. Restaurar dependencias
 
 ```bash
 dotnet restore
 ```
 
-### 3. Configurar archivos de entorno (Primera vez)
+#### 3. Configurar archivos de entorno (Primera vez)
 
 **⚠️ Importante:** Copia el archivo de ejemplo y configúralo con tus valores locales:
 
-```bash
+```powershell
 # Windows PowerShell
 Copy-Item Api\appsettings.Development.json.example Api\appsettings.Development.json
-
-# Linux/Mac
-cp Api/appsettings.Development.json.example Api/appsettings.Development.json
 ```
 
 Luego edita `Api/appsettings.Development.json` y cambia:
 - `JwtSettings.Key` por una clave segura de al menos 32 caracteres
 - `ConnectionStrings.DefaultConnection` si usas otra instancia de SQL Server
 
-### 4. Configurar la base de datos
+#### 4. Configurar la base de datos
 
 El archivo `appsettings.json` contiene la configuración por defecto:
 
@@ -132,16 +146,15 @@ El archivo `appsettings.json` contiene la configuración por defecto:
 }
 ```
 
-### 5. Aplicar migraciones (Automático)
+#### 5. Aplicar migraciones (Automático)
 
 La aplicación aplica las migraciones automáticamente al iniciar. Si deseas hacerlo manualmente:
 
 ```bash
-cd Infrastructure
-dotnet ef database update --startup-project ../Api
+dotnet ef database update --startup-project Api --project Infrastructure
 ```
 
-### 6. Ejecutar la aplicación
+#### 6. Ejecutar el backend
 
 ```bash
 cd Api
@@ -149,9 +162,47 @@ dotnet run
 ```
 
 La API estará disponible en:
-- **HTTPS:** https://localhost:7XXX (el puerto se asigna automáticamente)
-- **HTTP:** http://localhost:5XXX
-- **Swagger UI:** https://localhost:7XXX/swagger
+- **HTTPS:** `https://localhost:7024`
+- **HTTP:** `http://localhost:5022`
+- **Swagger UI:** `https://localhost:7024/swagger`
+
+---
+
+### Frontend (React + Vite)
+
+#### 1. Entrar a la carpeta del frontend
+
+```powershell
+cd frontend
+```
+
+#### 2. Configurar variables de entorno
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Edita `.env` si el backend corre en un puerto distinto:
+
+```env
+VITE_API_BASE_URL=https://localhost:7024
+```
+
+#### 3. Instalar dependencias
+
+```powershell
+npm install
+```
+
+#### 4. Ejecutar el frontend
+
+```powershell
+npm run dev
+```
+
+El frontend estará disponible en: **`http://localhost:5173`**
+
+> ⚠️ El backend debe estar corriendo antes de usar el frontend.
 
 ## 📊 Datos de Prueba
 
@@ -275,18 +326,29 @@ DELETE /api/products/{id}
 | **404 Not Found** | Recurso no encontrado |
 | **500 Internal Server Error** | Error del servidor |
 
-## 🔒 CORS
+## 🖥️ Frontend React
 
-El proyecto tiene CORS habilitado para desarrollo en:
-- `http://localhost:3000` (React Dev Server)
-- `http://localhost:5173` (Vite Dev Server)
-- `http://localhost:4200` (Angular Dev Server)
+El frontend está ubicado en la carpeta `frontend/` y fue construido con **React 19 + Vite + TypeScript**.
+
+### Funcionalidades
+- **Login** con autenticación JWT
+- **DataGrid** con listado de productos (`GET /api/products`)
+- **Búsqueda** por nombre o SKU
+- **Formulario** de creación de producto con validación y refresco automático de la grilla
+- **Cierre de sesión** con limpieza del token
+- Rutas protegidas: si no hay sesión activa, redirige al login
+
+### Pantallas
+| Pantalla | Descripción |
+|---|---|
+| Login | Ingreso con email y contraseña |
+| Home | Tabla de productos + búsqueda + formulario crear |
 
 ## 🧪 Pruebas con Swagger
 
-1. Ejecuta la aplicación
-2. Abre tu navegador en `https://localhost:XXXX/swagger`
-3. Prueba los endpoints directamente desde la interfaz de Swagger UI
+1. Ejecuta el backend (`F5` en Visual Studio o `dotnet run`)
+2. Abre: `https://localhost:7024/swagger`
+3. Prueba los endpoints directamente desde Swagger UI
 
 ## 🗄️ Modelo de Datos
 
@@ -340,6 +402,8 @@ El proyecto tiene CORS habilitado para desarrollo en:
 
 - Contraseñas hasheadas con **BCrypt** (factor 11)
 - Autenticación con **JWT** (tokens de 60 minutos)
+- Protección de endpoints de productos con `[Authorize]`
+- Swagger configurado para enviar token **Bearer**
 - Validación de entrada en DTOs
 - HTTPS habilitado
 - SQL injection prevenido (EF Core con parámetros)
