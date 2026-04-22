@@ -106,30 +106,13 @@ public class AuthController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error al validar token");
-            return StatusCode(StatusCodes.Status500InternalServerError, new ProblemDetails
+            return BadRequest(new ProblemDetails
             {
-                Status = StatusCodes.Status500InternalServerError,
-                Title = "Error al validar token",
-                Detail = "Ha ocurrido un error inesperado",
+                Status = StatusCodes.Status400BadRequest,
+                Title = "Error de validación",
+                Detail = "No se pudo validar el token",
                 Instance = HttpContext.Request.Path
             });
         }
-    }
-
-    /// <summary>
-    /// Endpoint de health check para verificar que el servicio de autenticación está funcionando.
-    /// </summary>
-    /// <returns>Estado del servicio</returns>
-    /// <response code="200">Servicio funcionando correctamente</response>
-    [HttpGet("health")]
-    [ProducesResponseType(typeof(object), StatusCodes.Status200OK)]
-    public IActionResult HealthCheck()
-    {
-        return Ok(new
-        {
-            status = "healthy",
-            service = "AuthService",
-            timestamp = DateTime.UtcNow
-        });
     }
 }

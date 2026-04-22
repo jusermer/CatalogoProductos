@@ -1,4 +1,4 @@
-﻿
+
 namespace Domain.Entities;
 /// <summary>
 /// Representa un usuario en el sistema de autenticación.
@@ -49,10 +49,10 @@ public class User
     public void SetEmail(string email)
     {
         if (string.IsNullOrWhiteSpace(email))
-            throw new ArgumentException("Email cannot be empty");
+            throw new ArgumentException("Email no puede estar vacio");
 
         if (!email.Contains("@"))
-            throw new ArgumentException("Email is not valid");
+            throw new ArgumentException("Email no es valido");
 
         Email = email.ToLower().Trim();
     }
@@ -63,7 +63,7 @@ public class User
     public void SetPasswordHash(string passwordHash)
     {
         if (string.IsNullOrWhiteSpace(passwordHash))
-            throw new ArgumentException("Password hash cannot be empty");
+            throw new ArgumentException("Password hash no puede estar vacio");
 
         PasswordHash = passwordHash;
     }

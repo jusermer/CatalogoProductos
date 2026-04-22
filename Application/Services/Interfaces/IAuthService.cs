@@ -1,26 +1,23 @@
-﻿using Application.DTOs.Auth;
+using Application.DTOs.Auth;
 
 namespace Application.Services.Interfaces;
 
 /// <summary>
-/// Define el contrato para el servicio de autenticación.
+/// Servicio de autenticación de usuarios.
 /// </summary>
 public interface IAuthService
 {
     /// <summary>
-    /// Autentica un usuario en el sistema.
+    /// Autentica un usuario y genera un token JWT.
     /// </summary>
-    /// <param name="request">Credenciales del usuario (email y contraseña).</param>
-    /// <returns>Token JWT y datos básicos del usuario si las credenciales son válidas.</returns>
-    /// <exception cref="Domain.Exceptions.InvalidCredentialsException">
-    /// Si el email o contraseña son incorrectos.
-    /// </exception>
+    /// <param name="request">Credenciales del usuario.</param>
+    /// <returns>Token JWT y datos del usuario.</returns>
     Task<LoginResponseDto> LoginAsync(LoginRequestDto request);
 
     /// <summary>
     /// Valida si un token JWT es válido.
     /// </summary>
-    /// <param name="token">Token JWT a validar.</param>
-    /// <returns>True si el token es válido, false en caso contrario.</returns>
+    /// <param name="token">Token a validar.</param>
+    /// <returns>True si el token es válido, False en caso contrario.</returns>
     Task<bool> ValidateTokenAsync(string token);
 }

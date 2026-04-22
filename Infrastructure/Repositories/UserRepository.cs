@@ -7,7 +7,6 @@ namespace Infrastructure.Repositories;
 
 /// <summary>
 /// Implementación del repositorio de usuarios.
-/// Maneja el acceso a datos de la entidad User utilizando Entity Framework Core.
 /// </summary>
 public class UserRepository : IUserRepository
 {
@@ -19,60 +18,30 @@ public class UserRepository : IUserRepository
     }
 
     /// <summary>
-    /// Obtiene un usuario por su identificador único.
+    /// Obtiene un usuario por su email.
     /// </summary>
-    /// <param name="id">Identificador del usuario.</param>
-    /// <returns>Usuario encontrado o null si no existe.</returns>
-    public async Task<User?> GetByIdAsync(int id)
-    {
-        return await _context.Users
-            .AsNoTracking()
-            .FirstOrDefaultAsync(u => u.Id == id);
-    }
-
-    /// <summary>
-    /// Obtiene un usuario por su dirección de correo electrónico.
-    /// </summary>
-    /// <param name="email">Email del usuario. No distingue mayúsculas/minúsculas.</param>
-    /// <returns>Usuario encontrado o null si no existe.</returns>
     public async Task<User?> GetByEmailAsync(string email)
     {
-        if (string.IsNullOrWhiteSpace(email))
-            return null;
-
-        // Normalizamos el email a minúsculas para búsqueda consistente
-        var normalizedEmail = email.ToLower().Trim();
-
         return await _context.Users
             .AsNoTracking()
-            .FirstOrDefaultAsync(u => u.Email == normalizedEmail);
+            .FirstOrDefaultAsync(u => u.Email == email.ToLower());
     }
 
     /// <summary>
-    /// Verifica si existe un usuario con el ID especificado.
+    /// Agrega un nuevo usuario a la base de datos.
     /// </summary>
-    /// <param name="id">Identificador del usuario.</param>
-    /// <returns>True si existe, false en caso contrario.</returns>
-    public async Task<bool> ExistsAsync(int id)
+    public async Task AddAsync(User user)
     {
-        return await _context.Users
-            .AnyAsync(u => u.Id == id);
+        await _context.Users.AddAsync(user);
+        await _context.SaveChangesAsync();
     }
 
     /// <summary>
     /// Verifica si existe un usuario con el email especificado.
     /// </summary>
-    /// <param name="email">Email del usuario. No distingue mayúsculas/minúsculas.</param>
-    /// <returns>True si existe, false en caso contrario.</returns>
-    public async Task<bool> EmailExistsAsync(string email)
+    public async Task<bool> ExistsAsync(string email)
     {
-        if (string.IsNullOrWhiteSpace(email))
-            return false;
-
-        // Normalizamos el email a minúsculas para búsqueda consistente
-        var normalizedEmail = email.ToLower().Trim();
-
         return await _context.Users
-            .AnyAsync(u => u.Email == normalizedEmail);
+            .AnyAsync(u => u.Email == email.ToLower());
     }
 }

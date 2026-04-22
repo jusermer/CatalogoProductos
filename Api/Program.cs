@@ -11,6 +11,22 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllers();
 
+// Configurar CORS para permitir acceso desde React
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowReact", policy =>
+    {
+        policy.WithOrigins(
+                "http://localhost:3000",  // React Dev Server
+                "http://localhost:5173",  // Vite Dev Server
+                "http://localhost:4200"   // Angular Dev Server (por si acaso)
+            )
+            .AllowAnyMethod()
+            .AllowAnyHeader()
+            .AllowCredentials();
+    });
+});
+
 // Configurar Swagger/OpenAPI
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -24,13 +40,22 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 // Registrar repositorios
 builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IProductRepository, ProductRepository>();
 
 // Registrar servicios
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IProductService, ProductService>();
 
 var app = builder.Build();
 
-// Inicializar base de datos con usuarios de prueba
+// Aplicar migraciones automáticamente
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await context.Database.MigrateAsync();
+}
+
+// Inicializar base de datos con datos de prueba
 await app.Services.SeedDatabaseAsync();
 
 // Configure the HTTP request pipeline.
@@ -41,6 +66,9 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// Habilitar CORS
+app.UseCors("AllowReact");
 
 // Mapear controllers
 app.MapControllers();

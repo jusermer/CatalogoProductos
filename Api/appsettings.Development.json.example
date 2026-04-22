@@ -1,0 +1,17 @@
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=(localdb)\\mssqllocaldb;Database=CatalogoProductosDb;Trusted_Connection=true;TrustServerCertificate=true"
+  },
+  "JwtSettings": {
+    "Key": "CAMBIA_ESTA_CLAVE_POR_UNA_SEGURA_DE_AL_MENOS_32_CARACTERES",
+    "Issuer": "CatalogoApi",
+    "Audience": "CatalogoApiUsers",
+    "DurationInMinutes": 60
+  }
+}

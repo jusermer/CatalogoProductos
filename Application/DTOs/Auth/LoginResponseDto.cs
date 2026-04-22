@@ -1,22 +1,22 @@
-﻿namespace Application.DTOs.Auth;
+namespace Application.DTOs.Auth;
 
 /// <summary>
-/// DTO para respuesta de inicio de sesión exitoso.
+/// DTO para respuestas de login exitoso.
 /// </summary>
 public class LoginResponseDto
 {
     /// <summary>
-    /// Token JWT para autenticación.
+    /// Token JWT generado para el usuario.
     /// </summary>
     public string Token { get; set; } = string.Empty;
 
     /// <summary>
-    /// Correo electrónico del usuario.
+    /// Email del usuario autenticado.
     /// </summary>
     public string Email { get; set; } = string.Empty;
 
     /// <summary>
-    /// Identificador único del usuario.
+    /// ID del usuario autenticado.
     /// </summary>
     public int Id { get; set; }
 }

@@ -19,6 +19,11 @@ public class AppDbContext : DbContext
     public DbSet<User> Users { get; set; }
 
     /// <summary>
+    /// Tabla de productos en la base de datos.
+    /// </summary>
+    public DbSet<Product> Products { get; set; }
+
+    /// <summary>
     /// Configuración del modelo de base de datos.
     /// </summary>
     protected override void OnModelCreating(ModelBuilder modelBuilder)

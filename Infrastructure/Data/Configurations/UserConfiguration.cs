@@ -1,4 +1,4 @@
-﻿using Domain.Entities;
+using Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -6,7 +6,6 @@ namespace Infrastructure.Data.Configurations;
 
 /// <summary>
 /// Configuración de Entity Framework para la entidad User.
-/// Define cómo se mapea la entidad a la tabla de base de datos.
 /// </summary>
 public class UserConfiguration : IEntityTypeConfiguration<User>
 {
@@ -20,7 +19,6 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
 
         // Configuración de propiedades
         builder.Property(u => u.Id)
-            .IsRequired()
             .ValueGeneratedOnAdd();
 
         builder.Property(u => u.Email)
@@ -31,7 +29,7 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .IsRequired()
             .HasMaxLength(500);
 
-        // Índices únicos
+        // Índices
         builder.HasIndex(u => u.Email)
             .IsUnique()
             .HasDatabaseName("IX_Users_Email");

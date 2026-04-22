@@ -361,3 +361,38 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# ==================================================
+# ARCHIVOS SENSIBLES - NO SUBIR AL REPOSITORIO
+# ==================================================
+
+# Configuración de desarrollo local
+appsettings.Development.json
+**/appsettings.Development.json
+
+# Configuración de Visual Studio
+launchSettings.json
+**/Properties/launchSettings.json
+
+# User Secrets
+secrets.json
+appsettings.*.json
+!appsettings.json
+
+# Environment variables
+.env
+.env.local
+.env.development
+.env.production
+
+# Database files locales
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+logs/
+*.log.*

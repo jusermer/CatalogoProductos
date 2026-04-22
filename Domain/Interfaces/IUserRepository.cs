@@ -1,31 +1,29 @@
-﻿using Domain.Entities;
+using Domain.Entities;
 
 namespace Domain.Interfaces;
 
 /// <summary>
-/// Define el contrato para el repositorio de usuarios.
-/// Proporciona operaciones CRUD y consultas específicas para la entidad <see cref="User"/>.
+/// Repositorio para gestión de usuarios en la base de datos.
 /// </summary>
 public interface IUserRepository
 {
     /// <summary>
-    /// Obtiene un usuario por su identificador único.
+    /// Obtiene un usuario por su email.
     /// </summary>
-    Task<User?> GetByIdAsync(int id);
-
-    /// <summary>
-    /// Obtiene un usuario por su dirección de correo electrónico.
-    /// </summary>
-    /// <param name="email">Email del usuario. No distingue mayúsculas/minúsculas.</param>
+    /// <param name="email">Email del usuario.</param>
+    /// <returns>Usuario encontrado o null si no existe.</returns>
     Task<User?> GetByEmailAsync(string email);
 
     /// <summary>
-    /// Verifica si existe un usuario con el ID especificado.
+    /// Agrega un nuevo usuario a la base de datos.
     /// </summary>
-    Task<bool> ExistsAsync(int id);
+    /// <param name="user">Usuario a agregar.</param>
+    Task AddAsync(User user);
 
     /// <summary>
     /// Verifica si existe un usuario con el email especificado.
     /// </summary>
-    Task<bool> EmailExistsAsync(string email);
+    /// <param name="email">Email a verificar.</param>
+    /// <returns>True si existe, False en caso contrario.</returns>
+    Task<bool> ExistsAsync(string email);
 }

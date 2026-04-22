@@ -1,4 +1,4 @@
-﻿using Application.DTOs.Auth;
+using Application.DTOs.Auth;
 using Application.Services.Interfaces;
 using Domain.Entities;
 using Domain.Exceptions;
@@ -6,7 +6,6 @@ using Domain.Interfaces;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
-using System.Security.Authentication;
 using System.Security.Claims;
 using System.Text;
 
@@ -100,15 +99,14 @@ public class AuthService : IAuthService
         // 2. Crear los claims (información del usuario en el token)
         var claims = new[]
         {
-            new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
             new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new Claim(ClaimTypes.Email, user.Email),
-            new Claim(ClaimTypes.Name, user.Email)
+            new Claim(JwtRegisteredClaimNames.Sub, user.Email),
+            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         };
 
         // 3. Crear las credenciales de firma
-        var signingCredentials = new SigningCredentials(
+        var credentials = new SigningCredentials(
             new SymmetricSecurityKey(key),
             SecurityAlgorithms.HmacSha256
         );
@@ -119,10 +117,10 @@ public class AuthService : IAuthService
             audience: audience,
             claims: claims,
             expires: DateTime.UtcNow.AddMinutes(expirationMinutes),
-            signingCredentials: signingCredentials
+            signingCredentials: credentials
         );
 
-        // 5. Retornar el token como string
+        // 5. Serializar el token a string
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
 }
